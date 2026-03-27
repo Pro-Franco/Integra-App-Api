@@ -1,43 +1,105 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# Learn more: https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-# dependencies
+# --------------------
+# Dependencies / package
+# --------------------
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+package-lock.json
 
-# Expo
+# --------------------
+# Expo / React Native
+# --------------------
 .expo/
-dist/
+.expo-shared/
+.expo-cache/
+.expo/local
+
+# Metro / bundler cache
+.metro-cache/
+.cache/
+
+# Build outputs
 web-build/
-expo-env.d.ts
+build/
+dist/
+android/build/
+android/.gradle/
+**/build/
+ios/build/
+Pods/
 
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
+# Android specific
+*.keystore
+android/app/debug.keystore
 
-# Metro
-.metro-health-check*
+# iOS specific
+*.xcworkspace
+*.xcuserstate
+DerivedData/
 
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
+# --------------------
+# Editor & OS
+# --------------------
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
 .DS_Store
-*.pem
 
-# local env files
-.env*.local
+# --------------------
+# Logs
+# --------------------
+logs/
+*.log
 
-# typescript
+# --------------------
+# Environment files
+# --------------------
+.env
+.env.*
+
+# --------------------
+# Database / generated
+# --------------------
+*.db
+*.sqlite
+/api/dbReservas.db
+
+# --------------------
+# Assets / temp
+# --------------------
+assets/*.bundle
+assets/*.tmp
+
+# --------------------
+# TypeScript
+# --------------------
 *.tsbuildinfo
 
+# --------------------
+# Tests / coverage
+# --------------------
+coverage/
+
+# --------------------
+# Misc
+# --------------------
+*.tgz
+*.zip
+.npm/
+.eas/
+hermes-debugger-launcher.log
+
+# Keep this example entry if you need to track a sample app
 app-example
 
-# generated native folders
+# generated native folders (ignore build folders but not source)
 /ios
 /android
