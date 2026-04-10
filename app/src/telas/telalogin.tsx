@@ -1,8 +1,16 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import api from "../../services/api/api";
+import api, { setAuthToken } from "../../services/api/api";
+
+// Tela de Login
+// - Esta tela captura `email` e `senha` do usuário.
+// - Ao pressionar 'Entrar' chamamos `fazerLogin()` que faz uma requisição POST para `/auth/login`.
+// - Se o backend responder com um token, usamos `setAuthToken(token)` para salvar localmente
+//   e configurar o header `Authorization` nas próximas requisições.
+// - Depois de salvar o token, navegamos para a tela de `Reservas`.
+// Observação: sempre aguardamos `setAuthToken` (com `await`) antes de seguir, para evitar
+// que a próxima requisição ocorra sem o header de autenticação.
 
 export default function Login() {
   const router = useRouter();
@@ -22,12 +30,17 @@ export default function Login() {
         senha,
       });
 
-      // salva token
-      await AsyncStorage.setItem("token", resposta.data.token);
+      console.log('[APP] login resposta', resposta.data);
+      // salva token usando helper simples e aguarda a gravação
+      await setAuthToken(resposta.data.token);
+      console.log('[APP] token salvo');
 
+      // navegar só depois do token salvo
       router.replace("/src/telas/reservas");
     } catch (erro: any) {
-      setMensagem(erro?.response?.data?.message || "Erro no login" );
+      const msg = erro?.response?.data?.erro || erro?.response?.data?.message || erro?.message || "Erro no login";
+      console.log('[APP] login erro', msg, erro);
+      setMensagem(msg);
     } finally {
       setCarregando(false);
     }

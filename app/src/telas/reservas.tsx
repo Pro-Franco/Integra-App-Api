@@ -1,8 +1,18 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Text, TextInput, TouchableOpacity, View } from "react-native";
-import api from "../../services/api/api";
+import api, { initAuth, setAuthToken } from "../../services/api/api";
+
+// Tela de Reservas
+// - Esta tela mostra uma lista de reservas e permite cadastrar novas reservas.
+// - Quando o componente monta, chamamos `initAuth()` para carregar o token salvo
+//   (se houver) e garantir que o header Authorization esteja configurado.
+// - `buscarReservas()` faz GET em `/reservas` e atualiza `lista` com os dados do servidor.
+// - `cadastrarReserva()` envia um POST para `/reservas` com `sala` e `data`.
+//   Após cadastrar, limpamos os campos e atualizamos a lista chamando `buscarReservas()`.
+// - `logout()` remove o token chamando `setAuthToken(null)` e redireciona para o login.
+// Dica do professor: use `console.log` para seguir o fluxo (já adicionados) e sempre
+// aguarde a conclusão das operações assíncronas antes de navegar ou buscar dados.
 
 type Reserva = {
   sala: string;
@@ -20,10 +30,13 @@ export default function Reservas() {
   const buscarReservas = async () => {
     try {
       setMensagem("Buscando reservas...");
+      console.log('[APP] buscando /reservas');
       const resposta = await api.get("/reservas");
+      console.log('[APP] /reservas OK', resposta.data);
       setLista(resposta.data);
       setMensagem("");
-    } catch {
+    } catch (err) {
+      console.log('[APP] buscarReservas erro', err);
       setMensagem("Erro ao buscar reservas");
     }
   };
@@ -31,7 +44,8 @@ export default function Reservas() {
   const logout = async () => {
     try {
       setMensagem("Encerrando sessão...");
-      await AsyncStorage.clear();
+      await setAuthToken(null);
+      console.log('[APP] logout: token removido');
       router.replace("/src/telas/telalogin");
     } catch (err) {
       setMensagem("Erro ao encerrar sessão");
@@ -47,12 +61,14 @@ export default function Reservas() {
     try {
       setCadastrando(true);
       setMensagem("Cadastrando...");
+      console.log('[APP] POST /reservas', { sala, data });
       await api.post("/reservas", { sala, data });
       setSala("");
       setData("");
       setMensagem("Reserva cadastrada");
       buscarReservas();
     } catch (err) {
+      console.log('[APP] cadastrarReserva erro', err);
       setMensagem("Erro ao cadastrar reserva");
     } finally {
       setCadastrando(false);
@@ -60,7 +76,11 @@ export default function Reservas() {
   };
 
   useEffect(() => {
-    buscarReservas();
+    (async () => {
+      await initAuth();
+      console.log('[APP] initAuth chamado em Reservas');
+      buscarReservas();
+    })();
   }, []);
 
   return (
